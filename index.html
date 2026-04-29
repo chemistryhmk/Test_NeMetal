@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ТЕСТ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: #e0e6ed;
+            font-family: 'Exo 2', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 100%;
+            max-width: 850px;
+            min-height: 550px;
+            background: #151b28;
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            position: relative;
+            display: none;
+            flex-direction: column;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .slide-container.active { display: flex; }
+
+        /* Стиль таймера */
+        .timer-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00f5ff, #a6ff00);
+            width: 100%;
+            transition: width 1s linear;
+        }
+
+        .timer-text {
+            text-align: right;
+            font-size: 14px;
+            color: #00f5ff;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        h1 { color: #00f5ff; text-align: center; font-size: 38px; margin-bottom: 5px; }
+        .slide-title { font-size: 22px; color: #a6ff00; margin-bottom: 20px; line-height: 1.4; border-left: 5px solid #00f5ff; padding-left: 15px; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 245, 255, 0.3);
+            padding: 14px 20px;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 17px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: left;
+        }
+        .option-btn:hover { background: rgba(0, 245, 255, 0.15); border-color: #00f5ff; transform: translateX(5px); }
+
+        .btn-main {
+            background: #00f5ff;
+            color: #05070a;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            display: block;
+            margin: 20px auto;
+        }
+
+        input[type="text"] {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #00f5ff;
+            padding: 12px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 18px;
+            width: 100%;
+            text-align: center;
+            outline: none;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        td { padding: 10px; border-bottom: 1px solid rgba(0,245,255,0.1); }
+        select { background: #1a1e26; color: #fff; border: 1px solid #00f5ff; padding: 8px; width: 100%; border-radius: 5px; }
+
+        .chem-img { display: block; margin: 0 auto 15px; max-height: 200px; background: #fff; padding: 10px; border-radius: 8px; }
+
+        #certificate {
+            background: #fff;
+            color: #1a1e26;
+            padding: 40px;
+            border: 12px double #1a1e26;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+        .cert-title { font-family: 'Playfair Display', serif; font-size: 42px; margin: 0; }
+        .cert-name { font-size: 28px; text-decoration: underline; margin: 15px 0; font-weight: bold; }
+        .cert-score { font-size: 50px; color: #b8860b; font-weight: bold; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <!-- ТИТУЛ -->
+    <div class="slide-container active" id="slide1">
+        <div style="margin: auto; width: 100%;">
+            <h1>ХІМІЯ: НЕМЕТАЛИ</h1>
+            <p style="text-align: center; color: #8892b0; margin-bottom: 30px;">Підсумкове тестування для студентів усіх груп</p>
+            <div style="max-width: 400px; margin: 0 auto;">
+                <input type="text" id="studentName" placeholder="Введіть Прізвище та Ім'я" autocomplete="off">
+                <button class="btn-main" onclick="startTest()">ПОЧАТИ ТЕСТ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- КОНТЕЙНЕР ДЛЯ ТАЙМЕРА -->
+    <div id="timerTemplate" style="display:none;">
+        <div class="timer-container" style="display:block;">
+            <div class="timer-bar" id="tBar"></div>
+        </div>
+        <div class="timer-text">Залишилось: <span id="tSeconds">60</span> сек.</div>
+    </div>
+
+    <!-- Питання 1-10 (без змін у логіці) -->
+    <!-- ... (далі йде ваш основний код питань) ... -->
+
+    <div class="slide-container" id="slide2">
+        <div class="q-header"></div>
+        <h2 class="slide-title">1. Вкажіть пару речовин, що необхідні для добування амоніаку в лабораторних умовах:</h2>
+        <div class="options-grid">
+            <div class="option-btn" onclick="next('Б', 'Б', 1)">А. NH4Cl і HNO3</div>
+            <div class="option-btn" onclick="next('Б', 'Б', 1)">Б. NH4Cl і Ca(OH)2</div>
+            <div class="option-btn" onclick="next('В', 'Б', 1)">В. NH4Cl і SiO2</div>
+            <div class="option-btn" onclick="next('Г', 'Б', 1)">Г. NH4Cl і Ca(NO3)2</div>
+            <div class="option-btn" onclick="next('Д', 'Б', 1)">Д. NH4Cl і Al(OH)3</div>
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide3">
+        <div class="q-header"></div>
+        <h2 class="slide-title">2. У якій із двох пробірок швидше спалахне тліюча скіпка? (1 - H2O2; 2 - H2O2 + MnO2)</h2>
+        <svg class="chem-img" viewBox="0 0 150 200">
+            <line x1="20" y1="10" x2="20" y2="180" stroke="#333" stroke-width="3"/>
+            <rect x="15" y="180" width="120" height="5" fill="#333"/>
+            <rect x="40" y="30" width="12" height="120" rx="6" fill="none" stroke="#333" stroke-width="2"/>
+            <rect x="80" y="30" width="12" height="120" rx="6" fill="none" stroke="#333" stroke-width="2"/>
+            <text x="42" y="25" font-size="10" font-weight="bold">1</text>
+            <text x="82" y="25" font-size="10" font-weight="bold">2</text>
+            <path d="M 35 150 Q 65 190 95 150" fill="none" stroke="#ff4500" stroke-width="2" opacity="0.7"/>
+            <rect x="81" y="130" width="10" height="15" fill="#444"/>
+        </svg>
+        <div class="options-grid">
+            <div class="option-btn" onclick="next('А', 'Б', 1)">А. У першій спалахне швидше</div>
+            <div class="option-btn" onclick="next('Б', 'Б', 1)">Б. У другій спалахне швидше</div>
+            <div class="option-btn" onclick="next('В', 'Б', 1)">В. У першій і другій спалахне одночасно</div>
+            <div class="option-btn" onclick="next('Г', 'Б', 1)">Г. У другій спалахне пізніше</div>
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide4">
+        <div class="q-header"></div>
+        <h2 class="slide-title">3. Газ, що утворюється на болоті з рослинних залишків (болотний газ):</h2>
+        <div class="options-grid">
+            <div class="option-btn" onclick="next('А', 'В', 1)">А. H2S</div>
+            <div class="option-btn" onclick="next('Б', 'В', 1)">Б. NH3</div>
+            <div class="option-btn" onclick="next('В', 'В', 1)">В. CH4</div>
+            <div class="option-btn" onclick="next('Г', 'В', 1)">Г. CO2</div>
+            <div class="option-btn" onclick="next('Д', 'В', 1)">Д. SO2</div>
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide5">
+        <div class="q-header"></div>
+        <h2 class="slide-title">4. Розташуйте послідовно стадії виробництва нітратної кислоти:</h2>
+        <p style="color: #8892b0;">А) окиснення NO; Б) окиснення NH3; В) гідратація NO2; Г) взаємодія N2 з H2</p>
+        <input type="text" id="ans4" placeholder="Введіть 4 літери">
+        <button class="btn-main" onclick="checkSeq('ans4', 'ГБАВ', 1)">Далі</button>
+    </div>
+
+    <div class="slide-container" id="slide6">
+        <div class="q-header"></div>
+        <h2 class="slide-title">5. Розташуйте сполуки в ряд за схемою виробництва калійної селітри:</h2>
+        <p style="color: #8892b0;">А) HNO3; Б) NH3; В) NO; Г) NO2; Д) KNO3</p>
+        <input type="text" id="ans5" placeholder="Введіть 5 літер">
+        <button class="btn-main" onclick="checkSeq('ans5', 'БВГАД', 1)">Далі</button>
+    </div>
+
+    <div class="slide-container" id="slide7">
+        <div class="q-header"></div>
+        <h2 class="slide-title">6. Хімічна формула двохосновної, слабкої кислоти, що надає воді характерного запаху:</h2>
+        <div class="options-grid">
+            <div class="option-btn" onclick="next('А', 'Б', 1)">А. H2SO3</div>
+            <div class="option-btn" onclick="next('Б', 'Б', 1)">Б. H2S</div>
+            <div class="option-btn" onclick="next('В', 'Б', 1)">В. H2CO3</div>
+            <div class="option-btn" onclick="next('Г', 'Б', 1)">Г. SiO2</div>
+            <div class="option-btn" onclick="next('Д', 'Б', 1)">Д. H2SO4</div>
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide8">
+        <div class="q-header"></div>
+        <h2 class="slide-title">7. Речовини, що у водному розчині дисоціюють з утворенням катіонів Гідрогену:</h2>
+        <p style="font-size: 14px;">1) сульфідна к-та; 2) HBr; 3) NaHSO4; 4) NH3; 5) H2SO3; 6) NaNO2</p>
+        <div class="options-grid">
+            <div class="option-btn" onclick="next('А', 'А', 1)">А. 1, 2, 5</div>
+            <div class="option-btn" onclick="next('Б', 'А', 1)">Б. 1, 3, 5</div>
+            <div class="option-btn" onclick="next('В', 'А', 1)">В. 2, 4, 5</div>
+            <div class="option-btn" onclick="next('Г', 'А', 1)">Г. 4, 5, 6</div>
+            <div class="option-btn" onclick="next('Д', 'А', 1)">Д. 2, 3, 4</div>
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide9">
+        <div class="q-header"></div>
+        <h2 class="slide-title">8. Установіть відповідність між нітратами та продуктами розкладу:</h2>
+        <table>
+            <tr><td>1. KNO3</td><td><select id="m8_1"><option value="">-</option><option value="A">А (нітрит + кисень)</option><option value="B">В (оксид + NO2 + O2)</option></select></td></tr>
+            <tr><td>2. Cu(NO3)2</td><td><select id="m8_2"><option value="">-</option><option value="B">В (оксид + NO2 + O2)</option><option value="A">А (нітрит + кисень)</option></select></td></tr>
+            <tr><td>3. AgNO3</td><td><select id="m8_3"><option value="">-</option><option value="Б">Б (метал + NO2 + O2)</option><option value="Г">Г (N2O + вода)</option></select></td></tr>
+            <tr><td>4. NH4NO3</td><td><select id="m8_4"><option value="">-</option><option value="Г">Г (N2O + вода)</option><option value="Б">Б (метал + NO2 + O2)</option></select></td></tr>
+        </table>
+        <button class="btn-main" onclick="checkMatch(['m8_1','m8_2','m8_3','m8_4'], ['A','B','Б','Г'], 2)">Далі</button>
+    </div>
+
+    <div class="slide-container" id="slide10">
+        <div class="q-header"></div>
+        <h2 class="slide-title">9. Укажіть сильну кислоту, що має різкий запах:</h2>
+        <div class="options-grid">
+            <div class="option-btn" onclick="next('А', 'В', 1)">А. H2SO3</div>
+            <div class="option-btn" onclick="next('Б', 'В', 1)">Б. H2S</div>
+            <div class="option-btn" onclick="next('В', 'В', 1)">В. HCl</div>
+            <div class="option-btn" onclick="next('Г', 'В', 1)">Г. H3PO4</div>
+            <div class="option-btn" onclick="next('Д', 'В', 1)">Д. HClO</div>
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide11">
+        <div class="q-header"></div>
+        <h2 class="slide-title">10. Установіть відповідність властивостей речовин їхнім назвам:</h2>
+        <table>
+            <tr><td>1. газ із різким запахом</td><td><select id="m10_1"><option value="">-</option><option value="Г">Г (сульфур IV оксид)</option><option value="А">А (водень)</option></select></td></tr>
+            <tr><td>2. летка рідина</td><td><select id="m10_2"><option value="">-</option><option value="В">В (сульфур VI оксид)</option><option value="Б">Б (сульфатна кислота)</option></select></td></tr>
+            <tr><td>3. безбарвна кислота</td><td><select id="m10_3"><option value="">-</option><option value="Б">Б (сульфатна кислота)</option><option value="В">В (сульфур VI оксид)</option></select></td></tr>
+            <tr><td>4. сіль білого забарвлення</td><td><select id="m10_4"><option value="">-</option><option value="Д">Д (барій сульфат)</option><option value="Г">Г (сульфур IV оксид)</option></select></td></tr>
+        </table>
+        <button class="btn-main" onclick="checkMatch(['m10_1','m10_2','m10_3','m10_4'], ['Г','В','Б','Д'], 2)">Завершити</button>
+    </div>
+
+    <!-- ФІНАЛ -->
+    <div class="slide-container" id="slide12">
+        <div id="certificate">
+            <p style="font-family: serif; letter-spacing: 1px;">ПІДСУМКОВИЙ ДОКУМЕНТ</p>
+            <h2 class="cert-title">Хімія: Неметали</h2>
+            <p>Студент(ка):</p>
+            <div class="cert-name" id="certStudentName">ім'я</div>
+            <p>Оцінка за тест:</p>
+            <div class="cert-score" id="certFinalScore">0</div>
+            <p style="font-weight: bold;">/ 12 балів</p>
+            <p id="certDate" style="font-size: 12px; margin-top: 20px;"></p>
+        </div>
+        <p style="text-align: center; color: #8892b0; margin-top: 15px;">Збережіть скріншот сертифіката для звіту в Google Клас.</p>
+    </div>
+
+    <script>
+        let score = 0;
+        let studentName = "";
+        let current = 1;
+        let timerInterval;
+        let timeLeft = 60;
+
+        window.startTest = function() {
+            studentName = document.getElementById('studentName').value.trim();
+            if (!studentName) { alert("Введіть Прізвище та Ім'я!"); return; }
+            show(2);
+        };
+
+        function show(n) {
+            clearInterval(timerInterval);
+            document.querySelectorAll('.slide-container').forEach(s => s.classList.remove('active'));
+            const slide = document.getElementById('slide' + n);
+            slide.classList.add('active');
+            current = n;
+            if (n >= 2 && n <= 11) startTimer(slide);
+            if (n === 12) {
+                document.getElementById('certStudentName').innerText = studentName;
+                document.getElementById('certFinalScore').innerText = Math.round(score);
+                document.getElementById('certDate').innerText = "Згенеровано: " + new Date().toLocaleString();
+            }
+        }
+
+        function startTimer(container) {
+            timeLeft = 60;
+            const header = container.querySelector('.q-header');
+            if (header) header.innerHTML = document.getElementById('timerTemplate').innerHTML;
+            const bar = container.querySelector('#tBar');
+            const txt = container.querySelector('#tSeconds');
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                if (txt) txt.innerText = timeLeft;
+                if (bar) bar.style.width = (timeLeft / 60 * 100) + "%";
+                if (timeLeft <= 10 && bar) bar.style.background = "#ff4d4d";
+                if (timeLeft <= 0) { clearInterval(timerInterval); show(current + 1); }
+            }, 1000);
+        }
+
+        window.next = function(ans, correct, pts) { if (ans === correct) score += pts; show(current + 1); };
+        window.checkSeq = function(id, correct, pts) {
+            let val = document.getElementById(id).value.toUpperCase().replace(/\s/g, '');
+            if (val === correct) score += pts; show(current + 1);
+        };
+        window.checkMatch = function(ids, correctArr, maxPts) {
+            let hits = 0;
+            ids.forEach((id, i) => { if (document.getElementById(id).value === correctArr[i]) hits++; });
+            if (hits === 4) score += 2; else if (hits >= 2) score += 1; show(current + 1);
+        };
+        document.addEventListener('keydown', e => { if (e.ctrlKey && (e.key==='c' || e.key==='u')) e.preventDefault(); });
+    </script>
+</body>
+</html>
